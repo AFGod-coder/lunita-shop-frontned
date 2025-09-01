@@ -1,0 +1,187 @@
+<div class="container-fluid">
+  <!-- Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">Gestión de Pedidos</h1>
+    <button class="btn btn-primary" routerLink="/admin/dashboard">
+      Volver al Dashboard
+    </button>
+  </div>
+
+  <!-- Filtros -->
+  <div class="card mb-4">
+    <div class="card-header">
+      <h5 class="mb-0">Filtros</h5>
+    </div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-3">
+          <label class="form-label">Estado</label>
+          <select class="form-select" [(ngModel)]="statusFilter">
+            <option value="ALL">Todos</option>
+            <option value="CREATED">Creado</option>
+            <option value="PAID">Pagado</option>
+            <option value="CANCELLED">Cancelado</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">ID Usuario</label>
+          <input type="number" class="form-control" [(ngModel)]="userIdFilter" placeholder="Filtrar por ID usuario">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Desde</label>
+          <input type="date" class="form-control" [(ngModel)]="startDate">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Hasta</label>
+          <input type="date" class="form-control" [(ngModel)]="endDate">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Buscar</label>
+          <input type="text" class="form-control" [(ngModel)]="searchTerm" 
+                 (input)="applySearchFilter()" placeholder="Buscar por ID, usuario, total o estado">
+        </div>
+        <div class="col-md-12">
+          <div class="d-flex gap-2">
+            <button class="btn btn-primary" (click)="applyFilters()">
+              Aplicar Filtros
+            </button>
+            <button class="btn btn-outline-secondary" (click)="clearFilters()">
+              Limpiar Filtros
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Estadísticas -->
+  <div class="row mb-4">
+    <div class="col-md-3">
+      <div class="card bg-primary text-white">
+        <div class="card-body">
+          <h5 class="card-title">Total Pedidos</h5>
+          <h3 class="card-text">{{ totalOrders }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card bg-success text-white">
+        <div class="card-body">
+          <h5 class="card-title">Ingresos Totales</h5>
+          <h3 class="card-text">{{ totalRevenue | currency }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-2">
+      <div class="card bg-warning text-dark">
+        <div class="card-body">
+          <h6 class="card-title">Creados</h6>
+          <h4 class="card-text">{{ getOrdersCountByStatus('CREATED') }}</h4>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-2">
+      <div class="card bg-success text-white">
+        <div class="card-body">
+          <h6 class="card-title">Pagados</h6>
+          <h4 class="card-text">{{ getOrdersCountByStatus('PAID') }}</h4>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-2">
+      <div class="card bg-danger text-white">
+        <div class="card-body">
+          <h6 class="card-title">Cancelados</h6>
+          <h4 class="card-text">{{ getOrdersCountByStatus('CANCELLED') }}</h4>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  @if (isLoading) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Cargando...</span>
+      </div>
+      <p class="mt-2">Cargando pedidos...</p>
+    </div>
+  }
+
+  <!-- Error -->
+  @if (error && !isLoading) {
+    <div class="alert alert-danger" role="alert">
+      {{ error }}
+    </div>
+  }
+
+  <!-- Tabla de pedidos -->
+  @if (!isLoading && !error) {
+    <div class="card">
+      <div class="card-header">
+        <h5 class="mb-0">Lista de Pedidos ({{ filteredOrders.length }})</h5>
+      </div>
+      <div class="card-body">
+        @if (filteredOrders.length === 0) {
+          <div class="text-center py-4">
+            <p class="text-muted">No se encontraron pedidos</p>
+          </div>
+        } @else {
+          <div class="table-responsive">
+            <table class="table table-striped table-hover">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Usuario ID</th>
+                  <th>Total</th>
+                  <th>Estado</th>
+                  <th>Fecha Creación</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (order of filteredOrders; track order.id) {
+                  <tr>
+                    <td>{{ order.id }}</td>
+                    <td>{{ order.userId }}</td>
+                    <td>{{ order.total | currency }}</td>
+                    <td>
+                      <span class="badge {{ getStatusBadgeClass(order.status) }}">
+                        {{ getStatusText(order.status) }}
+                      </span>
+                    </td>
+                    <td>{{ order.createdAt | date:'short' }}</td>
+                    <td>
+                      <div class="btn-group" role="group">
+                        <button class="btn btn-sm btn-outline-primary" 
+                                (click)="viewOrderDetails(order.id)">
+                          Ver
+                        </button>
+                        @if (order.status === 'CREATED') {
+                          <button class="btn btn-sm btn-outline-success" 
+                                  (click)="updateOrderStatus(order, 'PAID')">
+                            Marcar Pagado
+                          </button>
+                          <button class="btn btn-sm btn-outline-warning" 
+                                  (click)="simulatePayment(order.id)">
+                            Simular Pago
+                          </button>
+                        }
+                        @if (order.status !== 'CANCELLED') {
+                          <button class="btn btn-sm btn-outline-danger" 
+                                  (click)="updateOrderStatus(order, 'CANCELLED')">
+                            Cancelar
+                          </button>
+                        }
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>

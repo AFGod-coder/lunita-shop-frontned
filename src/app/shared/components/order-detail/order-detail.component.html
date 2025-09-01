@@ -1,0 +1,147 @@
+<div class="container mt-4">
+    @if (isLoading) {
+      <div class="loading-spinner">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Cargando...</span>
+        </div>
+      </div>
+    }
+  
+    @if (error && !isLoading) {
+      <div class="alert alert-danger">
+        {{ error }}
+        <button class="btn btn-outline-danger ms-3" (click)="goBack()">Volver a pedidos</button>
+      </div>
+    }
+  
+    @if (order && !isLoading && !showPayment) {
+      <div class="row">
+        <div class="col-12">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="mb-0">
+              <i class="bi bi-receipt me-2"></i>Pedido #{{ order.id }}
+            </h2>
+            <button class="btn btn-outline-secondary" (click)="goBack()">
+              <i class="bi bi-arrow-left me-1"></i>Volver a pedidos
+            </button>
+          </div>
+  
+          <div class="card mb-4">
+            <div class="card-body">
+              <div class="row align-items-center">
+                <div class="col-md-6">
+                  <h5 class="card-title">Estado del Pedido</h5>
+                  <span class="badge {{ getStatusBadgeClass(order.status) }} fs-6">
+                    {{ getStatusText(order.status) }}
+                  </span>
+                </div>
+                <div class="col-md-6 text-md-end">
+                  <p class="text-muted mb-0">
+                    <strong>Fecha:</strong> {{ order.createdAt | date:'medium' }}
+                  </p>
+                  <p class="text-muted mb-0">
+                    <strong>Total:</strong> ${{ order.total | number }}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+  
+          <div class="card mb-4">
+            <div class="card-header">
+              <h5 class="card-title mb-0">Productos</h5>
+            </div>
+            <div class="card-body">
+              <div class="table-responsive">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>Producto</th>
+                      <th>Precio Unitario</th>
+                      <th>Cantidad</th>
+                      <th>Subtotal</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (item of order.items; track item.productId) {
+                      <tr>
+                        <td>{{ item.productName || 'Producto #' + item.productId }}</td>
+                        <td>${{ item.unitPrice | number }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>${{ (item.unitPrice * item.quantity) | number }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                  <tfoot>
+                    <tr>
+                      <td colspan="3" class="text-end fw-bold">Total:</td>
+                      <td class="fw-bold">${{ order.total | number }}</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+          </div>
+  
+          @if (canPayOrder()) {
+            <div class="card mb-4">
+              <div class="card-body text-center">
+                <h5 class="card-title">Acciones Disponibles</h5>
+                <p class="text-muted">Tu pedido está listo para ser procesado</p>
+                
+                <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                  <button class="btn btn-success btn-lg me-md-2" (click)="showPaymentSimulation()">
+                    <i class="bi bi-credit-card me-2"></i>Pagar Ahora
+                  </button>
+                  
+                  <button class="btn btn-outline-danger btn-lg" (click)="cancelOrder()">
+                    <i class="bi bi-x-circle me-2"></i>Cancelar Pedido
+                  </button>
+                </div>
+              </div>
+            </div>
+          }
+  
+          <div class="card">
+            <div class="card-header">
+              <h5 class="card-title mb-0">Información del Pedido</h5>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-6">
+                  <h6>Detalles</h6>
+                  <ul class="list-unstyled">
+                    <li><strong>ID:</strong> #{{ order.id }}</li>
+                    <li><strong>Estado:</strong> {{ getStatusText(order.status) }}</li>
+                    <li><strong>Fecha creación:</strong> {{ order.createdAt | date:'medium' }}</li>
+                    <li><strong>Última actualización:</strong> {{ order.updatedAt | date:'medium' }}</li>
+                  </ul>
+                </div>
+                <div class="col-md-6">
+                  <h6>Resumen</h6>
+                  <ul class="list-unstyled">
+                    <li><strong>Productos:</strong> {{ order.items.length }}</li>
+                    <li><strong>Total items:</strong> {{ getTotalItems() }}</li>
+                    <li><strong>Total:</strong> ${{ order.total | number }}</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+  
+    @if (showPayment && order) {
+      <div class="row justify-content-center">
+        <div class="col-lg-8">
+          <app-payment-simulation
+            [order]="order"
+            (paymentSuccess)="onPaymentSuccess($event)"
+            (paymentError)="onPaymentError($event)"
+            (paymentCancel)="onPaymentCancel()">
+          </app-payment-simulation>
+        </div>
+      </div>
+    }
+  </div>

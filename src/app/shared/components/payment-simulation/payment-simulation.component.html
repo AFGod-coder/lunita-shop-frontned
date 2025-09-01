@@ -1,0 +1,90 @@
+<div class="payment-simulation">
+    <div class="card">
+      <div class="card-header bg-primary text-white">
+        <h5 class="card-title mb-0">
+          <i class="bi bi-credit-card me-2"></i>Simulación de Pago
+        </h5>
+      </div>
+      <div class="card-body">
+        <!-- Información del pedido -->
+        <div class="alert alert-info">
+          <strong>Total a pagar:</strong> ${{ order.total | number }}<br>
+          <strong>Número de pedido:</strong> #{{ order.id }}<br>
+          <small class="text-muted">Esta es una simulación de pago. No se realizarán cargos reales.</small>
+        </div>
+  
+        <!-- Formulario de tarjeta -->
+        <form (ngSubmit)="processPayment()" #paymentForm="ngForm">
+          <div class="mb-3">
+            <label class="form-label">Titular de la tarjeta</label>
+            <input type="text" class="form-control" 
+                   [(ngModel)]="cardHolder" 
+                   name="cardHolder"
+                   placeholder="Juan Pérez"
+                   required>
+          </div>
+  
+          <div class="mb-3">
+            <label class="form-label">Número de tarjeta</label>
+            <input type="text" class="form-control" 
+                   [(ngModel)]="cardNumber" 
+                   name="cardNumber"
+                   (input)="formatCardNumber($event)"
+                   placeholder="4242 4242 4242 4242"
+                   maxlength="19"
+                   required>
+            <small class="text-muted">Use 4242 4242 4242 4242 para simulación</small>
+          </div>
+  
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Fecha de expiración</label>
+              <input type="text" class="form-control" 
+                     [(ngModel)]="expiryDate" 
+                     name="expiryDate"
+                     (input)="formatExpiryDate($event)"
+                     placeholder="MM/AA"
+                     maxlength="5"
+                     required>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label">CVV</label>
+              <input type="text" class="form-control" 
+                     [(ngModel)]="cvv" 
+                     name="cvv"
+                     placeholder="123"
+                     maxlength="3"
+                     required>
+            </div>
+          </div>
+  
+          <!-- Mensaje de error -->
+          @if (errorMessage) {
+            <div class="alert alert-danger">
+              <i class="bi bi-exclamation-triangle me-2"></i>
+              {{ errorMessage }}
+            </div>
+          }
+  
+          <!-- Botones -->
+          <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-success btn-lg" [disabled]="isLoading">
+              @if (isLoading) {
+                <span class="spinner-border spinner-border-sm me-2"></span>
+                Procesando pago...
+              } @else {
+                <i class="bi bi-check-circle me-2"></i>
+                Pagar ${{ order.total | number }}
+              }
+            </button>
+            
+            <button type="button" class="btn btn-outline-secondary" 
+                    (click)="cancelPayment()" [disabled]="isLoading">
+              <i class="bi bi-x-circle me-2"></i>
+              Cancelar
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>

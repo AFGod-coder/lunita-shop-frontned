@@ -1,0 +1,115 @@
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2 class="mb-0">
+        <i class="bi bi-grid me-2"></i>Gestión de Productos
+      </h2>
+      <button class="btn btn-primary" (click)="createProduct()">
+        <i class="bi bi-plus-circle me-1"></i>Nuevo Producto
+      </button>
+    </div>
+  
+    @if (isLoading) {
+      <div class="loading-spinner">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Cargando...</span>
+        </div>
+      </div>
+    }
+  
+    @if (error && !isLoading) {
+      <div class="alert alert-danger">
+        {{ error }}
+        <button class="btn btn-outline-danger ms-3" (click)="loadProducts()">Reintentar</button>
+      </div>
+    }
+  
+    @if (!isLoading && !error) {
+      <div class="card">
+        <div class="card-header bg-light">
+          <h5 class="card-title mb-0">Lista de Productos ({{ products.length }})</h5>
+        </div>
+        <div class="card-body p-0">
+          @if (products.length === 0) {
+            <div class="text-center py-5">
+              <i class="bi bi-inbox display-1 text-muted"></i>
+              <h4 class="text-muted">No hay productos</h4>
+              <p class="text-muted">Comienza creando tu primer producto</p>
+              <button class="btn btn-primary" (click)="createProduct()">
+                <i class="bi bi-plus-circle me-1"></i>Crear Producto
+              </button>
+            </div>
+          } @else {
+            <div class="table-responsive">
+              <table class="table table-hover mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Imagen</th>
+                    <th>Nombre</th>
+                    <th>Categoría</th>
+                    <th>Precio</th>
+                    <th>Stock</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (product of products; track product.id) {
+                    <tr>
+                      <td>
+                        <img [src]="product.images && product.images[0] ? product.images[0] : 'https://picsum.photos/50/50'" 
+                             class="rounded" 
+                             alt="{{ product.name }}"
+                             style="width: 50px; height: 50px; object-fit: cover;">
+                      </td>
+                      <td>
+                        <strong>{{ product.name }}</strong>
+                        <br>
+                        <small class="text-muted">{{ product.description | slice:0:50 }}{{ product.description && product.description.length > 50 ? '...' : '' }}</small>
+                      </td>
+                      <td>
+                        <span class="badge bg-secondary">{{ product.category }}</span>
+                      </td>
+                      <td>
+                        <span class="fw-bold text-primary">${{ product.price | number }}</span>
+                      </td>
+                      <td>
+                        <span class="badge" [class]="product.stock > 0 ? 'bg-success' : 'bg-danger'">
+                          {{ product.stock }}
+                        </span>
+                      </td>
+                      <td>
+                        <span class="badge" [class]="product.active ? 'bg-success' : 'bg-secondary'">
+                          {{ product.active ? 'Activo' : 'Inactivo' }}
+                        </span>
+                      </td>
+                      <td>
+                        <div class="btn-group" role="group">
+                          <button class="btn btn-outline-primary btn-sm" 
+                                  (click)="editProduct(product)"
+                                  title="Editar">
+                            <i class="bi bi-pencil"></i>
+                          </button>
+                          
+                          <button class="btn btn-outline-secondary btn-sm" 
+                                  (click)="toggleProductStatus(product)"
+                                  [title]="product.active ? 'Desactivar' : 'Activar'">
+                            <i class="bi" [class]="product.active ? 'bi-eye-slash' : 'bi-eye'"></i>
+                          </button>
+                          
+                          <button class="btn btn-outline-danger btn-sm" 
+                                  (click)="deleteProduct(product)"
+                                  title="Eliminar">
+                            <i class="bi bi-trash"></i>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </div>

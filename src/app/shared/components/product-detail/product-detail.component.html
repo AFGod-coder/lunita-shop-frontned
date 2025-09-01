@@ -1,0 +1,88 @@
+<div class="container mt-4">
+  @if (isLoading) {
+    <div class="loading-spinner">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Cargando...</span>
+      </div>
+    </div>
+  } @else if (error) {
+    <div class="alert alert-danger">
+      {{ error }}
+      <button class="btn btn-outline-danger ms-3" (click)="goBack()">Volver</button>
+    </div>
+  } @else if (product) {
+    <div class="row">
+      <div class="col-md-6">
+        <img 
+          [src]="product.images && product.images[0] ? product.images[0] : 'https://picsum.photos/500/400'" 
+          class="img-fluid rounded shadow"
+          [alt]="product.name"
+          style="max-height: 500px; object-fit: cover;"
+        >
+      </div>
+      
+      <div class="col-md-6">
+        <button class="btn btn-outline-secondary mb-3" (click)="goBack()">
+          ← Volver a productos
+        </button>
+        
+        <h1 class="display-5 fw-bold">{{ product.name }}</h1>
+        <p class="text-muted fs-5">{{ product.category }}</p>
+        
+        <div class="mb-4">
+          <span class="h2 text-primary">${{ product.price | number }}</span>
+          <span class="badge ms-2 fs-6" 
+                [class.bg-success]="product.stock > 0" 
+                [class.bg-danger]="product.stock === 0">
+            {{ product.stock > 0 ? product.stock + ' en stock' : 'Agotado' }}
+          </span>
+        </div>
+        
+        <p class="lead mb-4">{{ product.description }}</p>
+        
+        @if (product.stock > 0) {
+          <div class="mb-4">
+            <label class="form-label fw-bold">Cantidad:</label>
+            <div class="d-flex align-items-center">
+              <button class="btn btn-outline-secondary" (click)="decreaseQuantity()">-</button>
+              <span class="mx-3 fs-5">{{ quantity }}</span>
+              <button class="btn btn-outline-secondary" (click)="increaseQuantity()">+</button>
+            </div>
+          </div>
+          
+          @if (isAuthenticated()) {
+            <button class="btn btn-primary btn-lg w-100 mb-3" (click)="addToCart()">
+              <i class="bi bi-cart-plus me-2"></i>
+              Agregar al carrito - ${{ (product.price * quantity) | number }}
+            </button>
+          } @else {
+            <div class="alert alert-warning">
+              <i class="bi bi-exclamation-triangle me-2"></i>
+              Debes <a routerLink="/auth/login" class="alert-link">iniciar sesión</a> para agregar productos al carrito
+            </div>
+          }
+        } @else {
+          <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            Producto temporalmente agotado
+          </div>
+        }
+        
+        <div class="card mt-4">
+          <div class="card-header">
+            <h5 class="card-title mb-0">Detalles del producto</h5>
+          </div>
+          <div class="card-body">
+            <ul class="list-unstyled">
+              <li><strong>Categoría:</strong> {{ product.category }}</li>
+              <li><strong>Stock disponible:</strong> {{ product.stock }} unidades</li>
+              <li><strong>Estado:</strong> {{ product.active ? 'Activo' : 'Inactivo' }}</li>
+              <li><strong>Agregado:</strong> {{ product.createdAt | date:'medium' }}</li>
+              <li><strong>Última actualización:</strong> {{ product.updatedAt | date:'medium' }}</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

@@ -1,0 +1,84 @@
+.input-group {
+    max-width: 120px;
+  }
+  
+  .input-group .form-control {
+    text-align: center;
+  }
+  
+  .list-group-item {
+    transition: background-color 0.2s ease;
+  }
+  
+  .list-group-item:hover {
+    background-color: #f8f9fa;
+  }
+  
+  .btn-link.text-danger:hover {
+    color: #dc3545 !important;
+  }
+  
+  .card {
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    border: 1px solid rgba(0, 0, 0, 0.125);
+  }
+  
+  .card-header {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.125);
+  }
+  
+  .input-group .btn {
+    padding: 0.25rem 0.5rem;
+  }
+  
+  .input-group .form-control {
+    padding: 0.25rem 0.5rem;
+  }
+
+  .input-group {
+    max-width: 120px;
+  }
+  
+  .input-group .form-control {
+    text-align: center;
+  }
+  
+  .list-group-item {
+    transition: background-color 0.2s ease;
+  }
+  
+  .list-group-item:hover {
+    background-color: #f8f9fa;
+  }
+  
+  .btn-link.text-danger:hover {
+    color: #dc3545 !important;
+  }
+  
+  .card {
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    border: 1px solid rgba(0, 0, 0, 0.125);
+  }
+  
+  .card-header {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.125);
+  }
+  
+  .input-group .btn {
+    padding: 0.25rem 0.5rem;
+  }
+  
+  .input-group .form-control {
+    padding: 0.25rem 0.5rem;
+  }
+  
+  /* Responsive */
+  @media (max-width: 768px) {
+    .input-group {
+      max-width: 100px;
+    }
+    
+    .card-body {
+      padding: 1rem;
+    }
+  }

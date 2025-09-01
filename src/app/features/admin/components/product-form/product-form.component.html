@@ -1,0 +1,152 @@
+<div class="container mt-4">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="card">
+          <div class="card-header bg-primary text-white">
+            <h5 class="card-title mb-0">
+              <i class="bi bi-box me-2"></i>
+              {{ isEditMode ? 'Editar Producto' : 'Crear Nuevo Producto' }}
+            </h5>
+          </div>
+          <div class="card-body">
+            @if (isLoading) {
+              <div class="loading-spinner">
+                <div class="spinner-border text-primary" role="status">
+                  <span class="visually-hidden">Cargando...</span>
+                </div>
+              </div>
+            } @else {
+              <form [formGroup]="productForm" (ngSubmit)="onSubmit()">
+                <!-- Nombre -->
+                <div class="mb-3">
+                  <label class="form-label">Nombre del Producto *</label>
+                  <input type="text" class="form-control" 
+                         formControlName="name"
+                         [class.is-invalid]="isFieldInvalid('name')"
+                         placeholder="Ej: iPhone 13 Pro">
+                  @if (isFieldInvalid('name')) {
+                    <div class="invalid-feedback">
+                      {{ getFieldError('name') }}
+                    </div>
+                  }
+                </div>
+  
+                <!-- Categoría -->
+                <div class="mb-3">
+                  <label class="form-label">Categoría *</label>
+                  <select class="form-select" 
+                          formControlName="category"
+                          [class.is-invalid]="isFieldInvalid('category')">
+                    <option value="">Seleccionar categoría</option>
+                    @for (category of categories; track category) {
+                      <option [value]="category">{{ category }}</option>
+                    }
+                  </select>
+                  @if (isFieldInvalid('category')) {
+                    <div class="invalid-feedback">
+                      {{ getFieldError('category') }}
+                    </div>
+                  }
+                </div>
+  
+                <!-- Descripción -->
+                <div class="mb-3">
+                  <label class="form-label">Descripción *</label>
+                  <textarea class="form-control" 
+                            formControlName="description"
+                            [class.is-invalid]="isFieldInvalid('description')"
+                            rows="3"
+                            placeholder="Describe el producto..."></textarea>
+                  @if (isFieldInvalid('description')) {
+                    <div class="invalid-feedback">
+                      {{ getFieldError('description') }}
+                    </div>
+                  }
+                </div>
+  
+                <!-- Precio y Stock -->
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label">Precio *</label>
+                    <div class="input-group">
+                      <span class="input-group-text">$</span>
+                      <input type="number" class="form-control" 
+                             formControlName="price"
+                             [class.is-invalid]="isFieldInvalid('price')"
+                             min="0"
+                             step="0.01">
+                    </div>
+                    @if (isFieldInvalid('price')) {
+                      <div class="invalid-feedback">
+                        {{ getFieldError('price') }}
+                      </div>
+                    }
+                  </div>
+  
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label">Stock *</label>
+                    <input type="number" class="form-control" 
+                           formControlName="stock"
+                           [class.is-invalid]="isFieldInvalid('stock')"
+                           min="0">
+                    @if (isFieldInvalid('stock')) {
+                      <div class="invalid-feedback">
+                        {{ getFieldError('stock') }}
+                      </div>
+                    }
+                  </div>
+                </div>
+  
+                <!-- Imágenes -->
+                <div class="mb-3">
+                  <label class="form-label">Imágenes (URLs)</label>
+                  <textarea class="form-control" 
+                            formControlName="images"
+                            rows="2"
+                            placeholder="Ingresa URLs de imágenes separadas por coma"></textarea>
+                  <small class="text-muted">Separar múltiples URLs con comas</small>
+                </div>
+  
+                <!-- Estado -->
+                <div class="mb-3 form-check">
+                  <input type="checkbox" class="form-check-input" 
+                         formControlName="active"
+                         id="activeCheck">
+                  <label class="form-check-label" for="activeCheck">
+                    Producto activo
+                  </label>
+                </div>
+  
+                <!-- Error Message -->
+                @if (error) {
+                  <div class="alert alert-danger">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    {{ error }}
+                  </div>
+                }
+  
+                <!-- Buttons -->
+                <div class="d-flex gap-2">
+                  <button type="submit" class="btn btn-primary" [disabled]="isSubmitting">
+                    @if (isSubmitting) {
+                      <span class="spinner-border spinner-border-sm me-2"></span>
+                      {{ isEditMode ? 'Actualizando...' : 'Creando...' }}
+                    } @else {
+                      <i class="bi" [class]="isEditMode ? 'bi-check-circle' : 'bi-plus-circle'"></i>
+                      {{ isEditMode ? 'Actualizar Producto' : 'Crear Producto' }}
+                    }
+                  </button>
+  
+                  <button type="button" class="btn btn-outline-secondary" 
+                          (click)="cancel()" [disabled]="isSubmitting">
+                    <i class="bi bi-x-circle me-1"></i>
+                    Cancelar
+                  </button>
+                </div>
+              </form>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
